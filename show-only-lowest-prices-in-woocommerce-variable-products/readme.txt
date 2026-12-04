@@ -2,9 +2,9 @@
 Contributors: fernandot, ayudawp
 Tags: woocommerce, variations, variable products, price, lowest price
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.1
+Stable tag: 2.4.2
 License: GPLv2+
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -129,6 +129,12 @@ Yes, with the `ayudawp_lowest_price_html` filter. It receives the final price HT
 
 == Changelog ==
 
+= 2.4.2 =
+Tested with WordPress 7.2 and WooCommerce 11.3. Text typed in the price prefix, suffix and range separator is now always shown as typed, instead of being run as a shortcode when the price appears inside post content.
+
+* Improved: Tested with WordPress 7.2 and WooCommerce 11.3
+* Fix: Text typed in the price prefix, the price suffix and the range separator is now always shown as typed. A shortcode in any of those fields used to run when the price was rendered inside post content, where it affected every variable product at once
+
 = 2.4.1 =
 The settings page recommends Scheduled Sales, Discounts and Omnibus Price History for WooCommerce in the AyudaWP family style: a one-click install when no price history plugin is active, and a short summary with a link to its settings when it is.
 
@@ -149,8 +155,8 @@ For older changelog entries, please check the [changelog.txt](https://plugins.sv
 
 == Upgrade Notice ==
 
-= 2.4.1 =
-The settings page recommends Scheduled Sales, Discounts and Omnibus Price History for WooCommerce in the AyudaWP family style: a one-click install when no price history plugin is active, and a short summary with a link to its settings when it is.
+= 2.4.2 =
+Tested with WordPress 7.2 and WooCommerce 11.3. Text typed in the price prefix, suffix and range separator is now always shown as typed, instead of being run as a shortcode when the price appears inside post content.
 
 == Support ==
 

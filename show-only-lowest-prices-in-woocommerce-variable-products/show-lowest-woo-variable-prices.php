@@ -4,14 +4,14 @@
  * Plugin URI: https://servicios.ayudawp.com
  * Description: Shows only the lowest price and sale in variable WooCommerce products with customizable prefix and advanced options.
  * Author: Fernando Tellado
- * Version: 2.4.1
+ * Version: 2.4.2
  * Author URI: https://ayudawp.com
  * Text Domain: show-only-lowest-prices-in-woocommerce-variable-products
  * Requires Plugins: woocommerce
  * Requires at least: 5.0
  * Requires PHP: 7.4
  * WC requires at least: 4.0
- * WC tested up to: 11.2
+ * WC tested up to: 11.3
  * License: GPLv2+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants.
-define( 'AYUDAWP_LOWEST_PRICES_VERSION', '2.4.1' );
+define( 'AYUDAWP_LOWEST_PRICES_VERSION', '2.4.2' );
 define( 'AYUDAWP_LOWEST_PRICES_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AYUDAWP_LOWEST_PRICES_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AYUDAWP_LOWEST_PRICES_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -381,7 +381,7 @@ class AyudaWP_Lowest_Prices {
 				$body = wc_price( $min );
 
 				if ( '' !== $options['max_prefix_text'] ) {
-					$body .= ' <span class="ayudawp-max-prefix">' . esc_html( $options['max_prefix_text'] ) . '</span> ' . wc_price( $max );
+					$body .= ' <span class="ayudawp-max-prefix">' . esc_html( $this->ayudawp_inert_brackets( $options['max_prefix_text'] ) ) . '</span> ' . wc_price( $max );
 				} else {
 					$body .= ' ' . wc_price( $max );
 				}
@@ -392,7 +392,7 @@ class AyudaWP_Lowest_Prices {
 
 			case 'range_short':
 				$separator = '' !== $options['range_separator'] ? $options['range_separator'] : '–';
-				$body      = wc_price( $min ) . ' <span class="ayudawp-range-separator" aria-hidden="true">' . esc_html( $separator ) . '</span> ' . wc_price( $max );
+				$body      = wc_price( $min ) . ' <span class="ayudawp-range-separator" aria-hidden="true">' . esc_html( $this->ayudawp_inert_brackets( $separator ) ) . '</span> ' . wc_price( $max );
 				$amount    = $min;
 				break;
 
@@ -410,11 +410,11 @@ class AyudaWP_Lowest_Prices {
 		$body .= $product->get_price_suffix( $amount );
 
 		if ( '' !== $options['suffix_text'] ) {
-			$body .= ' <span class="ayudawp-suffix">' . esc_html( $options['suffix_text'] ) . '</span>';
+			$body .= ' <span class="ayudawp-suffix">' . esc_html( $this->ayudawp_inert_brackets( $options['suffix_text'] ) ) . '</span>';
 		}
 
 		$css_class = ! empty( $options['custom_css_class'] ) ? $options['custom_css_class'] : 'ayudawp-lowest-price';
-		$html      = '<span class="' . esc_attr( $css_class ) . '">' . $body . '</span>' . $note;
+		$html      = '<span class="' . esc_attr( $this->ayudawp_inert_brackets( $css_class ) ) . '">' . $body . '</span>' . $note;
 
 		/**
 		 * Filters the final price HTML built by this plugin.
@@ -431,6 +431,32 @@ class AyudaWP_Lowest_Prices {
 		 * @param array      $options The plugin options in use.
 		 */
 		return apply_filters( 'ayudawp_lowest_price_html', $html, $product, $options );
+	}
+
+	/**
+	 * Free text of the shop, ready to be escaped on a front-end screen.
+	 *
+	 * No escaper encodes "[", and this price HTML can end up inside a
+	 * do_shortcode() pass without a page builder in the middle: the
+	 * ProductPrice block of WooCommerce renders in do_blocks(), priority 9 of
+	 * the_content, and do_shortcode() runs at 11
+	 * (wp-includes/default-filters.php:202 and :209 in 7.1.5, and :248-249 for
+	 * block widgets). So "[tag]" typed in a prefix, in the suffix or in the
+	 * range separator would run on every variable product of the shop, and
+	 * typing it only takes manage_woocommerce, which is not unfiltered_html.
+	 *
+	 * "[" goes out as "&#091;": do_shortcode() does not see it,
+	 * unescape_invalid_shortcodes() only turns "&#91;" back
+	 * (wp-includes/shortcodes.php:574-579), esc_html() and esc_attr() keep the
+	 * entity instead of double encoding it, and the browser shows "[".
+	 *
+	 * @since 2.4.2
+	 *
+	 * @param mixed $value Value as typed, not escaped.
+	 * @return string Value to pass to esc_html() or esc_attr().
+	 */
+	private function ayudawp_inert_brackets( $value ) {
+		return str_replace( '[', '&#091;', (string) $value );
 	}
 
 	/**
@@ -453,7 +479,7 @@ class AyudaWP_Lowest_Prices {
 			return $body;
 		}
 
-		return '<span class="ayudawp-prefix">' . esc_html( $prefix ) . '</span>' . $space . $body;
+		return '<span class="ayudawp-prefix">' . esc_html( $this->ayudawp_inert_brackets( $prefix ) ) . '</span>' . $space . $body;
 	}
 
 	/**

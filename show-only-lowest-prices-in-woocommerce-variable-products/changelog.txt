@@ -3,6 +3,10 @@ Show only lowest prices in variable products for WooCommerce — Full changelog
 For each release, see the entries below. The latest version is always at the top.
 The current release notes also live in readme.txt under "== Changelog ==".
 
+= 2.4.2 =
+* Improved: Tested with WordPress 7.2 and WooCommerce 11.3
+* Fix: Text typed in the price prefix, the price suffix and the range separator is now always shown as typed. A shortcode in any of those fields used to run when the price was rendered inside post content, where it affected every variable product at once
+
 = 2.4.1 =
 * Improved: With Scheduled Sales, Discounts and Omnibus Price History for WooCommerce active, the settings page sums up in one blue line how both plugins work together, with a link to its prior price settings
 * Improved: With no price history plugin active, an orange notice in the settings page recommends Scheduled Sales, Discounts and Omnibus Price History for WooCommerce, with a one-click install. Users who cannot install plugins get a link to its page on WordPress.org instead
